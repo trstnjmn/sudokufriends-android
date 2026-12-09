@@ -9,7 +9,7 @@ Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Su
 [![Latest Release](https://img.shields.io/github/v/release/trstnjmn/sudokufriends-android?style=flat-square)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
 
 Direkter Download der aktuellen Version:
-[ SudokuFriends-v1.1.0.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.1.0.apk)
+[ SudokuFriends-v1.1.1.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.1.1.apk)
 
 Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben. Die App prüft beim Start selbstständig auf neuere Releases und bietet den Download samt Installation an; in den Einstellungen lässt sich das deaktivieren oder manuell auslösen.
 
@@ -18,7 +18,7 @@ Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben
 ## Funktionen
 
 - **Solo:** Klassisches 9×9 (6 Schwierigkeiten), 16×16 (4) und Killer Sudoku (4)
-- **Spielhilfen:** Notizen/Pencilmarks, Hinweise, Undo, Fehleranzeige, Timer, Pause, automatische Notizen, Hervorhebung gleicher Zahlen und verwandter Felder
+- **Spielhilfen:** Notizen/Pencilmarks, Hinweise, Undo, sofortige Richtigkeitsprüfung (im Spiel und in Einstellungen schaltbar), Timer, Pause, automatische Notizen, Hervorhebung gleicher Zahlen und verwandter Felder
 - **Erfolge:** 12 freischaltbare Auszeichnungen mit Fortschritt und Teilen-Button (Einzelnerfolg oder alle auf einmal)
 - **Profil:** Spielername, Statistiken, Bestzeit
 - **Lernen:** 10 deutsche Lektionen zu Grundregeln und Strategien

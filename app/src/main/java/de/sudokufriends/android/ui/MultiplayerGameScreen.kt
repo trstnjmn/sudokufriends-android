@@ -190,6 +190,7 @@ fun MultiplayerGameScreen(
             GameControls(
                 size = puzzle.size,
                 notesMode = notesMode,
+                feedbackEnabled = settings.showMistakes,
                 canUndo = !isCoop && (snapshot?.historySize ?: 0) > 0,
                 remaining = { value ->
                     if (isCoop) {
@@ -200,6 +201,7 @@ fun MultiplayerGameScreen(
                     }
                 },
                 onToggleNotes = { notesMode = !notesMode },
+                onToggleFeedback = { },
                 onUndo = {
                     localGame?.undo()
                     snapshot = localGame?.let(::snapshotOf)

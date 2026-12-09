@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -89,6 +91,7 @@ fun SoloGameScreen(
     navController: NavController,
 ) {
     val settings = remember { repository.loadSettings() }
+    var instantFeedback by remember { mutableStateOf(settings.showMistakes) }
     var restartKey by remember { mutableIntStateOf(0) }
     var puzzle by remember { mutableStateOf<Puzzle?>(null) }
     var game by remember { mutableStateOf<GameState?>(null) }
@@ -143,7 +146,7 @@ fun SoloGameScreen(
             GameTopBar(
                 title = "${variantShortLabel(variant)} · ${difficulty.label}",
                 elapsed = elapsed,
-                mistakes = snapshot?.mistakes ?: 0,
+                mistakes = if (instantFeedback) snapshot?.mistakes ?: 0 else 0,
                 onBack = { navController.popBackStack() },
                 onPause = { showPause = true },
             )
@@ -181,7 +184,7 @@ fun SoloGameScreen(
                 givenMask = currentGame.givenMask,
                 selected = selected.takeIf { it >= 0 },
                 conflicts = currentGame.conflicts(),
-                showMistakes = settings.showMistakes,
+                showMistakes = instantFeedback,
                 highlightSame = settings.highlightSameNumber,
                 highlightPeers = settings.highlightPeers,
                 interactive = true,
@@ -191,9 +194,14 @@ fun SoloGameScreen(
             GameControls(
                 size = currentPuzzle.size,
                 notesMode = notesMode,
+                feedbackEnabled = instantFeedback,
                 canUndo = currentSnapshot.historySize > 0,
                 remaining = { value -> currentGame.remaining(value) },
                 onToggleNotes = { notesMode = !notesMode },
+                onToggleFeedback = {
+                    instantFeedback = !instantFeedback
+                    repository.saveSettings(settings.copy(showMistakes = instantFeedback))
+                },
                 onUndo = {
                     currentGame.undo()
                     snapshot = snapshotOf(currentGame)
@@ -317,9 +325,11 @@ fun GameTopBar(
 fun GameControls(
     size: Int,
     notesMode: Boolean,
+    feedbackEnabled: Boolean,
     canUndo: Boolean,
     remaining: (Int) -> Int,
     onToggleNotes: () -> Unit,
+    onToggleFeedback: () -> Unit,
     onUndo: () -> Unit,
     onHint: () -> Unit,
     onErase: () -> Unit,
@@ -337,6 +347,16 @@ fun GameControls(
                 onClick = onToggleNotes,
                 label = { Text("Notizen") },
             )
+            IconButton(onClick = onToggleFeedback) {
+                Icon(
+                    if (feedbackEnabled) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                    contentDescription = if (feedbackEnabled) {
+                        "Richtigkeitsprüfung ausschalten"
+                    } else {
+                        "Richtigkeitsprüfung einschalten"
+                    },
+                )
+            }
             IconButton(onClick = onUndo, enabled = canUndo) {
                 Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Rückgängig")
             }

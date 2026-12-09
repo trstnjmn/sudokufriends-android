@@ -78,7 +78,7 @@ fun SettingsScreen(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     SettingSwitch(
-                        label = "Fehler anzeigen",
+                        label = "Fehler sofort anzeigen (richtig/falsch)",
                         checked = settings.showMistakes,
                         onChange = { onSettingsChange(settings.copy(showMistakes = it)) },
                     )
