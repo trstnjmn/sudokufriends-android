@@ -11,3 +11,4 @@
 .cxx
 app/build/
 server/__pycache__/
+server/cloudflared

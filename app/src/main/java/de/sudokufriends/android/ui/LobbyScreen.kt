@@ -1,5 +1,7 @@
 package de.sudokufriends.android.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,11 +59,16 @@ private fun friendlyConnectionMessage(raw: String, url: String): String {
 }
 
 @Composable
-fun LobbyScreen(session: MultiplayerSession, navController: NavController) {
+fun LobbyScreen(
+    session: MultiplayerSession,
+    navController: NavController,
+    serverUrl: String,
+) {
     val connection by session.state.collectAsState()
     var netVersion by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
 
     LaunchedEffect(session.messages) {
         session.messages.collectLatest { message ->
@@ -175,11 +183,36 @@ fun LobbyScreen(session: MultiplayerSession, navController: NavController) {
                 }
             }
             Text(
-                "Teile den Code mit deinen Freunden. Sie treten in dieser App unter " +
-                    "„Mit Freunden spielen → Ich habe schon einen Raumcode“ bei.",
+                "Teile den Link – damit übernimmt die App automatisch die Serveradresse " +
+                    "und tritt dem Raum bei.",
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
+            val shareLink = "sudokufriends://join?code=$code&server=" +
+                Uri.encode(serverUrl)
+            Button(onClick = {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "Spiel mit Sudoku Friends: $shareLink")
+                }
+                context.startActivity(Intent.createChooser(intent, "Raumlink teilen"))
+            }) {
+                Text("Raumlink teilen")
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    shareLink,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { clipboard.setText(AnnotatedString(shareLink)) }) {
+                    Icon(Icons.Filled.ContentCopy, contentDescription = "Link kopieren")
+                }
+            }
         }
 
         if (puzzle != null) {

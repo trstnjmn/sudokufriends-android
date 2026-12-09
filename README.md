@@ -45,7 +45,9 @@ In der App unter **Einstellungen → Serveradresse** die erreichbare URL eintrag
 - Physisches Gerät im selben WLAN: `ws://<LAN-IP-des-PCs>:8765`
 - Für Internetbetrieb: HTTP(S)-Server mit WebSocket-Support und `wss://…`
 
-Raum erstellen → 6-stelligen Code teilen → Freunde treten mit dem Code bei. Maximal 8 Spieler. Das Protokoll ist in `docs/PROTOCOL.md` beschrieben.
+Raum erstellen → **Raumlink teilen** → Freunde treten per Klick bei (Code und Serveradresse sind im Link enthalten). Alternativ genügt der 6-stellige Code. Maximal 8 Spieler. Das Protokoll steht in `docs/PROTOCOL.md`.
+
+**Über das Internet spielen:** Der Server kann auf deinem eigenen Gerät bleiben; ein Cloudflare-Tunnel (`server/start_internet.sh`), Tailscale oder ein Reverse Proxy macht ihn öffentlich erreichbar. Details in `server/INTERNET.md`.
 
 ## Projektstruktur
 

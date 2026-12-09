@@ -1,6 +1,7 @@
 package de.sudokufriends.android.ui
 
 import android.app.Activity
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +29,7 @@ import de.sudokufriends.android.core.Variant
 import de.sudokufriends.android.data.AppSettings
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(initialDeepLink: String? = null) {
     val context = LocalContext.current
     val app = context.applicationContext as SudokuApp
     val navController = rememberNavController()
@@ -46,6 +48,23 @@ fun AppNavigation() {
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
             onDispose { }
         }
+    }
+
+    LaunchedEffect(initialDeepLink) {
+        val link = initialDeepLink ?: return@LaunchedEffect
+        val uri = Uri.parse(link)
+        if (uri.scheme != "sudokufriends" || uri.host != "join") return@LaunchedEffect
+        val code = uri.getQueryParameter("code")?.trim()?.uppercase()?.take(6)
+        if (code == null || code.length != 6) return@LaunchedEffect
+        val server = uri.getQueryParameter("server")
+        if (!server.isNullOrBlank()) {
+            val updated = settings.copy(serverUrl = server)
+            settings = updated
+            app.repository.saveSettings(updated)
+            app.multiplayer.configure(server)
+        }
+        app.multiplayer.join(code, settings.playerName.ifBlank { "Gast" })
+        navController.navigate("lobby")
     }
 
     SudokuTheme(darkTheme = darkTheme) {
@@ -90,7 +109,11 @@ fun AppNavigation() {
                 )
             }
             composable("lobby") {
-                LobbyScreen(session = app.multiplayer, navController = navController)
+                LobbyScreen(
+                    session = app.multiplayer,
+                    navController = navController,
+                    serverUrl = settings.serverUrl,
+                )
             }
             composable("race") {
                 MultiplayerGameScreen(
