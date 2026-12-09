@@ -18,10 +18,13 @@ Die Rätsel werden lokal auf dem Gerät erzeugt (inklusive Eindeutigkeitsprüfun
 Voraussetzungen: JDK 17+ (hier JDK 21), Android SDK mit Platform 36 und Build-Tools 36.0.0.
 
 ```bash
-./build.sh :app:assembleDebug      # APK: app/build/outputs/apk/debug/app-debug.apk
-./build.sh test                    # JVM-Unit-Tests der Rätsel-Logik
-./build.sh :app:installDebug       # auf verbundenem Gerät/Emulator installieren
+./build.sh :app:assembleRelease   # signiertes Release: app/build/outputs/apk/release/SudokuFriends-v1.0.1.apk
+./build.sh :app:assembleDebug     # Debug-Build
+./build.sh test                   # JVM-Unit-Tests der Rätsel-Logik
+./build.sh :app:installDebug      # auf verbundenem Gerät/Emulator installieren
 ```
+
+Für Release-Signaturen liegt ein lokal generierter Keystore `sudokufriends.jks` mit den Zugangsdaten in `keystore.properties` im Projektroot. Beide Dateien sind per `.gitignore` vom Repo ausgeschlossen. Ohne diese Dateien baut nur der Debug-Build; das Release-Signing wird dann übersprungen.
 
 `build.sh` findet das JDK automatisch; alternativ `JAVA_HOME=... ./gradlew ...` nutzen.
 In Android Studio: Projektordner öffnen, Gradle-Sync, Run.
