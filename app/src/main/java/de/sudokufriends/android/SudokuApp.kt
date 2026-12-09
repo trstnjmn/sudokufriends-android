@@ -19,6 +19,7 @@ class SudokuApp : Application() {
 
     var roomServer: RoomServer? = null
     var roomHostService: RoomHostService? = null
+    var hostError: String? = null
 
     override fun onCreate() {
         super.onCreate()

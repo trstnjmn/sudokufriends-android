@@ -162,7 +162,7 @@ fun SettingsScreen(
             }
 
             Text(
-                "Sudoku Friends für Android · Version 1.0.3",
+                "Sudoku Friends für Android · Version 1.0.4",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),

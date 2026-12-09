@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +60,11 @@ fun SetupScreen(
     repository: Repository,
     session: MultiplayerSession,
 ) {
+    if (mode == "friends") {
+        FriendsChoiceScreen(navController)
+        return
+    }
+
     val isJoin = mode == "join"
     val isSolo = mode == "solo"
     val isHost = mode == "host"
@@ -209,12 +217,11 @@ fun SetupScreen(
                             navController.navigate("lobby")
                         } else if (isSolo) {
                             navController.navigate("game/${variant.name}/${difficulty.name}")
-                        } else {
+                        } else if (isHost) {
                             val puzzle = withContext(Dispatchers.Default) {
                                 PuzzleGenerator.generate(variant, difficulty)
                             }
-                            if (isHost) {
-                                if (Build.VERSION.SDK_INT >= 33 &&
+                            if (Build.VERSION.SDK_INT >= 33 &&
                                     ContextCompat.checkSelfPermission(
                                         context,
                                         Manifest.permission.POST_NOTIFICATIONS,
@@ -230,7 +237,9 @@ fun SetupScreen(
                                     }
                                 }
                                 if (app.roomServer?.started != true) {
-                                    throw IllegalStateException("Server konnte nicht gestartet werden")
+                                    throw IllegalStateException(
+                                        app.hostError ?: "Server konnte nicht gestartet werden",
+                                    )
                                 }
                                 session.close()
                                 session.configure(
@@ -243,18 +252,8 @@ fun SetupScreen(
                                     name.ifBlank { "Gast" },
                                     puzzle,
                                 )
-                            } else {
-                                val externalMode = if (mode == "coop") "COOP" else "VERSUS"
-                                session.create(
-                                    externalMode,
-                                    variant,
-                                    difficulty,
-                                    name.ifBlank { "Gast" },
-                                    puzzle,
-                                )
+                                navController.navigate("lobby")
                             }
-                            navController.navigate("lobby")
-                        }
                     } catch (e: Exception) {
                         error = "Fehler: ${e.message ?: "unbekannt"}"
                     } finally {
@@ -289,6 +288,58 @@ fun SetupScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Ich habe schon einen Raumcode")
+            }
+        }
+    }
+}
+
+@Composable
+fun FriendsChoiceScreen(navController: NavController) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        SimpleTopBar("Mit Freunden spielen", onBack = { navController.popBackStack() })
+        Text(
+            "Du brauchst keinen Server: Entweder hostest du den Raum auf diesem Gerät " +
+                "oder du trittst einem Raum bei, dessen Link du erhalten hast.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { navController.navigate("setup/host") },
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Text("Raum auf diesem Gerät hosten", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Dein Handy ist der Server. Freunde im selben WLAN treten direkt bei.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { navController.navigate("setup/join") },
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            ),
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Text("Einem Raum beitreten", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Du hast einen Raumlink oder einen 6-stelligen Code bekommen.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }

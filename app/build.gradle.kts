@@ -8,7 +8,12 @@ plugins {
 }
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("keystore.properties")
+val localKeystoreFile = rootProject.file("keystore.properties")
+val keystorePropertiesFile = if (localKeystoreFile.exists()) {
+    localKeystoreFile
+} else {
+    rootProject.file("signing/signing.properties")
+}
 if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
@@ -21,8 +26,8 @@ android {
         applicationId = "de.sudokufriends.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -91,7 +96,7 @@ dependencies {
 android.applicationVariants.all {
     outputs.all {
         if (this is BaseVariantOutputImpl) {
-            outputFileName = "SudokuFriends-v1.0.3.apk"
+            outputFileName = "SudokuFriends-v1.0.4.apk"
         }
     }
 }

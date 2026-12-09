@@ -41,11 +41,11 @@ jobs:
       - name: Build APK
         run: |
           chmod +x ./gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleRelease --no-daemon
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/SudokuFriends-v1.0.3.apk
+          files: app/build/outputs/apk/release/SudokuFriends-v1.0.4.apk
           overwrite_files: true
           generate_release_notes: true

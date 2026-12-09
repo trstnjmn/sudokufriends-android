@@ -70,15 +70,9 @@ fun HomeScreen(
             )
             HeroCard(
                 title = "Mit Freunden spielen",
-                subtitle = "Kooperativ an einem Feld oder im 1v1-Rennen gegeneinander.",
+                subtitle = "Raum auf deinem Gerät hosten oder einem Raum beitreten – ganz ohne Server.",
                 icon = Icons.Filled.Group,
-                onClick = { navController.navigate("setup/coop") },
-            )
-            HeroCard(
-                title = "Auf diesem Gerät hosten",
-                subtitle = "Dein Handy ist der Raum-Server – kein eigener Server nötig.",
-                icon = Icons.Filled.Group,
-                onClick = { navController.navigate("setup/host") },
+                onClick = { navController.navigate("setup/friends") },
             )
 
             SectionTitle("Schnellstart · Klassisch 9×9")

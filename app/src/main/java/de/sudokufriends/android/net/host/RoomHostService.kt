@@ -34,10 +34,17 @@ class RoomHostService : Service() {
         }
         val app = application as SudokuApp
         if (app.roomServer == null) {
-            val port = app.repository.loadSettings().hostPort
-            val server = RoomServer(port) { newCode, count -> updateRoom(newCode, count) }
-            server.start()
-            app.roomServer = server
+            app.hostError = null
+            try {
+                val port = app.repository.loadSettings().hostPort
+                val server = RoomServer(port) { newCode, count -> updateRoom(newCode, count) }
+                server.start()
+                app.roomServer = server
+            } catch (e: Exception) {
+                app.hostError = e.message ?: "Server konnte nicht gestartet werden"
+                stopSelf()
+                return START_NOT_STICKY
+            }
         }
         intent?.getStringExtra(EXTRA_CODE)?.let { code = it }
         refreshNotification()

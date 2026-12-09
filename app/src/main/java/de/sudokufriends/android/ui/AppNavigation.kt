@@ -45,7 +45,12 @@ fun AppNavigation(initialDeepLink: String? = null) {
     if (!view.isInEditMode) {
         DisposableEffect(darkTheme) {
             val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            window.navigationBarColor = android.graphics.Color.parseColor(
+                if (darkTheme) "#0C1324" else "#F4F7FD",
+            )
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
             onDispose { }
         }
     }
