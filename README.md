@@ -9,11 +9,11 @@ Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Su
 [![Latest Release](https://img.shields.io/github/v/release/trstnjmn/sudokufriends-android?style=flat-square)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
 
 Direkter Download der aktuellen Version:
-[ SudokuFriends-v1.0.4.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.0.4.apk)
+[ SudokuFriends-v1.0.5.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.0.5.apk)
 
 Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben. Die App prüft beim Start selbstständig auf neuere Releases und bietet den Download samt Installation an; in den Einstellungen lässt sich das deaktivieren oder manuell auslösen.
 
-**Einmaliger Wechsel ab v1.0.4:** Ältere Releases waren mit wechselnden Debug-Schlüsseln signiert und können nicht überschrieben werden. Bitte die alte Version einmal deinstallieren und v1.0.4 neu installieren. Danach behalten alle Releases denselben Signaturschlüssel (`signing/sudokufriends.jks`), und Updates funktionieren ohne Deinstallation. Hinweis: Der Schlüssel liegt absichtlich im öffentlichen Repo, damit die CI reproduzierbar signieren kann; er ist nur für diese sideloaded App gedacht.
+**Einmaliger Wechsel ab v1.0.4:** Ältere Releases waren mit wechselnden Debug-Schlüsseln signiert und können nicht überschrieben werden. Bitte die alte Version einmal deinstallieren und v1.0.4 (oder neuer) neu installieren. Danach behalten alle Releases denselben Signaturschlüssel (`signing/sudokufriends.jks`), und Updates funktionieren ohne Deinstallation. Erkennt die App einen Signaturkonflikt, zeigt sie einen klaren Hinweis und öffnet die DeinstallationsEinstellungen. Der Schlüssel liegt absichtlich im öffentlichen Repo, damit die CI reproduzierbar signieren kann; er ist nur für diese sideloaded App gedacht.
 
 ## Funktionen
 

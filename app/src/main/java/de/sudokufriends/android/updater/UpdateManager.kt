@@ -158,6 +158,36 @@ class UpdateManager(context: Context) {
         return actual == expected
     }
 
+    /** Vergleicht das Signaturzertifikat der installierten App mit dem der heruntergeladenen APK. */
+    @Suppress("DEPRECATION")
+    fun signaturesMatch(file: File): Boolean = try {
+        val installed = app.packageManager.getPackageInfo(
+            app.packageName,
+            PackageManager.GET_SIGNING_CERTIFICATES,
+        )
+        val downloaded = app.packageManager.getPackageArchiveInfo(
+            file.path,
+            PackageManager.GET_SIGNING_CERTIFICATES,
+        )
+        val installedCerts = installed.signingInfo?.apkContentsSigners
+            ?.map { it.toCharsString() }
+            .orEmpty()
+        val newCerts = downloaded?.signingInfo?.apkContentsSigners
+            ?.map { it.toCharsString() }
+            .orEmpty()
+        installedCerts.isNotEmpty() && installedCerts == newCerts
+    } catch (_: Exception) {
+        true // Prüfung nicht möglich -> Installer entscheidet.
+    }
+
+    fun openUninstallSettings() {
+        val intent = Intent(
+            Intent.ACTION_UNINSTALL_PACKAGE,
+            Uri.parse("package:${app.packageName}"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        app.startActivity(intent)
+    }
+
     fun install(file: File) {
         val uri: Uri = FileProvider.getUriForFile(
             app,

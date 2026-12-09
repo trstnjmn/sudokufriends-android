@@ -164,6 +164,14 @@ fun UpdateCard(
                             error = null
                             try {
                                 val file = manager.download(update) { progress = it }
+                                if (!manager.signaturesMatch(file)) {
+                                    error = "Die installierte Version hat einen anderen " +
+                                        "Signaturschlüssel. Android lehnt das Update ab. " +
+                                        "Bitte die alte App deinstallieren und danach erneut installieren."
+                                    progress = -1
+                                    manager.openUninstallSettings()
+                                    return@launch
+                                }
                                 manager.install(file)
                                 showDialog = false
                             } catch (e: Exception) {
