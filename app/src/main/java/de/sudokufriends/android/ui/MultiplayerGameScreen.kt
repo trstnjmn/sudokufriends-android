@@ -135,7 +135,13 @@ fun MultiplayerGameScreen(
         if (solved && !completedShown) {
             completedShown = true
             running = false
-            repository.recordGame(won = !isCoop || winnerId == session.selfId, seconds = elapsed)
+            repository.recordGame(
+                won = !isCoop || winnerId == session.selfId,
+                seconds = elapsed,
+                variant = puzzle.variant.name,
+                mistakes = mistakes,
+                hints = 0,
+            )
         }
     }
 

@@ -14,7 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import de.sudokufriends.android.content.Achievements
 import de.sudokufriends.android.data.Repository
 import de.sudokufriends.android.updater.UpdateManager
 
@@ -68,11 +69,13 @@ fun HomeScreen(
                 icon = Icons.Filled.Person,
                 onClick = { navController.navigate("setup/solo") },
             )
+            val unlocked = Achievements.all(profile).count { it.unlocked }
+            val total = Achievements.all(profile).size
             HeroCard(
-                title = "Mit Freunden spielen",
-                subtitle = "Raum auf deinem Gerät hosten oder einem Raum beitreten – ganz ohne Server.",
-                icon = Icons.Filled.Group,
-                onClick = { navController.navigate("setup/friends") },
+                title = "Erfolge",
+                subtitle = "$unlocked von $total freigeschaltet – teile deine Errungenschaften.",
+                icon = Icons.Filled.EmojiEvents,
+                onClick = { navController.navigate("achievements") },
             )
 
             SectionTitle("Schnellstart · Klassisch 9×9")

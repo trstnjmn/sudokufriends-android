@@ -9,7 +9,7 @@ Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Su
 [![Latest Release](https://img.shields.io/github/v/release/trstnjmn/sudokufriends-android?style=flat-square)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
 
 Direkter Download der aktuellen Version:
-[ SudokuFriends-v1.0.6.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.0.6.apk)
+[ SudokuFriends-v1.1.0.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.1.0.apk)
 
 Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben. Die App prüft beim Start selbstständig auf neuere Releases und bietet den Download samt Installation an; in den Einstellungen lässt sich das deaktivieren oder manuell auslösen.
 
@@ -19,7 +19,7 @@ Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben
 
 - **Solo:** Klassisches 9×9 (6 Schwierigkeiten), 16×16 (4) und Killer Sudoku (4)
 - **Spielhilfen:** Notizen/Pencilmarks, Hinweise, Undo, Fehleranzeige, Timer, Pause, automatische Notizen, Hervorhebung gleicher Zahlen und verwandter Felder
-- **Multiplayer:** Kooperativ (gemeinsames Feld, Echtzeit-Züge) und 1v1/Gruppenrennen (eigenes Feld, Zeit & Fehler, Gewinnerliste); Räume können auf dem eigenen Android-Gerät gehostet werden – ohne separaten Server
+- **Erfolge:** 12 freischaltbare Auszeichnungen mit Fortschritt und Teilen-Button (Einzelnerfolg oder alle auf einmal)
 - **Profil:** Spielername, Statistiken, Bestzeit
 - **Lernen:** 10 deutsche Lektionen zu Grundregeln und Strategien
 - **Updates:** Automatischer Check der GitHub-Releases (täglich, abschaltbar), Download und Installationsdialog direkt in der App
@@ -43,27 +43,9 @@ Für Release-Signaturen liegt ein lokal generierter Keystore `sudokufriends.jks`
 `build.sh` findet das JDK automatisch; alternativ `JAVA_HOME=... ./gradlew ...` nutzen.
 In Android Studio: Projektordner öffnen, Gradle-Sync, Run.
 
-## Mehrspieler-Server
+## Mehrspieler (aus der Oberfläche entfernt)
 
-Für Koop und Rennen wird ein WebSocket-Server benötigt (Python 3, keine externen Pakete):
-
-```bash
-cd server
-python3 server.py          # 0.0.0.0:8765
-python3 test_server.py     # Protokoll-Selbsttest
-```
-
-In der App unter **Einstellungen → Serveradresse** die erreichbare URL eintragen:
-
-- Emulator: `ws://10.0.2.2:8765`
-- Physisches Gerät im selben WLAN: `ws://<LAN-IP-des-PCs>:8765`
-- Für Internetbetrieb: HTTP(S)-Server mit WebSocket-Support und `wss://…`
-
-Raum erstellen → **Raumlink teilen** → Freunde treten per Klick bei (Code und Serveradresse sind im Link enthalten). Alternativ genügt der 6-stellige Code. Maximal 8 Spieler. Das Protokoll steht in `docs/PROTOCOL.md`.
-
-**Raum auf dem Android-Gerät hosten:** Start → „Auf diesem Gerät hosten“. Die App betreibt einen WebSocket-Server im Vordergrunddienst; Freunde treten über den geteilten Raumlink bei. Im selben WLAN oder im Handy-Hotspot funktioniert das ohne alles Weitere. Der Raumlink enthält die LAN-IP des Geräts. Die App muss während des Spiels geöffnet bleiben (dauerhafte Benachrichtigung). Der Port ist in den Einstellungen einstellbar.
-
-**Über das Internet spielen:** Ohne eigenen Server geht das mit Tailscale (alle installieren es, der Host teilt seine Tailscale-IP im Link) oder einem Cloudflare-Tunnel direkt auf dem Gerät. Alternativ kann der Python-Server auf einem PC mit `server/start_internet.sh` betrieben werden. Details in `server/INTERNET.md`.
+Der Mehrspieler-Modus ist aus dem Menü entfernt. Server und Protokoll bleiben im Repo (`server/`, `docs/PROTOCOL.md`), falls du ihn später wieder aktivieren möchtest. Stattdessen gibt es jetzt das Erfolgssystem mit Teilen-Funktion.
 
 ## Projektstruktur
 

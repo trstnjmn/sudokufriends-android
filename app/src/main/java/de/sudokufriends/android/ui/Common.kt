@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -27,6 +29,7 @@ private data class NavItem(val route: String, val label: String, val icon: Image
 
 private val navItems = listOf(
     NavItem("home", "Spielen", Icons.Filled.Home),
+    NavItem("achievements", "Erfolge", Icons.Filled.EmojiEvents),
     NavItem("learn", "Lernen", Icons.Filled.School),
     NavItem("profile", "Profil", Icons.Filled.Person),
     NavItem("settings", "Einstellungen", Icons.Filled.Settings),
@@ -83,7 +86,8 @@ fun SimpleTopBar(
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.padding(vertical = 8.dp),
     )
 }

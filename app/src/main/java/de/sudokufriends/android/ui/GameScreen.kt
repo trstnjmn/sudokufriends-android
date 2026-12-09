@@ -127,7 +127,13 @@ fun SoloGameScreen(
     LaunchedEffect(snapshot?.completed) {
         if (snapshot?.completed == true) {
             running = false
-            repository.recordGame(won = true, seconds = elapsed)
+            repository.recordGame(
+                won = true,
+                seconds = elapsed,
+                variant = variant.name,
+                mistakes = snapshot?.mistakes ?: 0,
+                hints = snapshot?.hintsUsed ?: 0,
+            )
             showWin = true
         }
     }

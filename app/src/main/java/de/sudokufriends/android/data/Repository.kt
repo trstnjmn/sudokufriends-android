@@ -9,6 +9,13 @@ data class PlayerProfile(
     val gamesWon: Int = 0,
     val bestTimeSeconds: Long = 0L,
     val totalSeconds: Long = 0L,
+    val totalMistakes: Int = 0,
+    val totalHints: Int = 0,
+    val perfectWins: Int = 0,
+    val noHintWins: Int = 0,
+    val classicGames: Int = 0,
+    val bigGames: Int = 0,
+    val killerGames: Int = 0,
 )
 
 data class AppSettings(
@@ -67,6 +74,13 @@ class Repository(context: Context) {
         gamesWon = readInt(KEY_GAMES_WON, 0),
         bestTimeSeconds = readLong(KEY_BEST_TIME, 0L),
         totalSeconds = readLong(KEY_TOTAL_TIME, 0L),
+        totalMistakes = readInt(KEY_TOTAL_MISTAKES, 0),
+        totalHints = readInt(KEY_TOTAL_HINTS, 0),
+        perfectWins = readInt(KEY_PERFECT_WINS, 0),
+        noHintWins = readInt(KEY_NO_HINT_WINS, 0),
+        classicGames = readInt(KEY_CLASSIC_GAMES, 0),
+        bigGames = readInt(KEY_BIG_GAMES, 0),
+        killerGames = readInt(KEY_KILLER_GAMES, 0),
     )
 
     fun saveProfile(profile: PlayerProfile) {
@@ -76,10 +90,23 @@ class Repository(context: Context) {
             .putInt(KEY_GAMES_WON, profile.gamesWon)
             .putLong(KEY_BEST_TIME, profile.bestTimeSeconds)
             .putLong(KEY_TOTAL_TIME, profile.totalSeconds)
+            .putInt(KEY_TOTAL_MISTAKES, profile.totalMistakes)
+            .putInt(KEY_TOTAL_HINTS, profile.totalHints)
+            .putInt(KEY_PERFECT_WINS, profile.perfectWins)
+            .putInt(KEY_NO_HINT_WINS, profile.noHintWins)
+            .putInt(KEY_CLASSIC_GAMES, profile.classicGames)
+            .putInt(KEY_BIG_GAMES, profile.bigGames)
+            .putInt(KEY_KILLER_GAMES, profile.killerGames)
             .apply()
     }
 
-    fun recordGame(won: Boolean, seconds: Long) {
+    fun recordGame(
+        won: Boolean,
+        seconds: Long,
+        variant: String? = null,
+        mistakes: Int = 0,
+        hints: Int = 0,
+    ) {
         val profile = loadProfile()
         val elapsed = seconds.coerceAtLeast(0L)
         val newBest = if (won && elapsed > 0L &&
@@ -89,6 +116,8 @@ class Repository(context: Context) {
         } else {
             profile.bestTimeSeconds
         }
+        val mistakesMade = mistakes.coerceAtLeast(0)
+        val hintsUsed = hints.coerceAtLeast(0)
 
         saveProfile(
             profile.copy(
@@ -96,6 +125,13 @@ class Repository(context: Context) {
                 gamesWon = profile.gamesWon + (if (won) 1 else 0),
                 bestTimeSeconds = newBest,
                 totalSeconds = profile.totalSeconds + elapsed,
+                totalMistakes = profile.totalMistakes + mistakesMade,
+                totalHints = profile.totalHints + hintsUsed,
+                perfectWins = profile.perfectWins + (if (won && mistakesMade == 0) 1 else 0),
+                noHintWins = profile.noHintWins + (if (won && hintsUsed == 0) 1 else 0),
+                classicGames = profile.classicGames + (if (variant == "CLASSIC") 1 else 0),
+                bigGames = profile.bigGames + (if (variant == "BIG") 1 else 0),
+                killerGames = profile.killerGames + (if (variant == "KILLER") 1 else 0),
             )
         )
     }
@@ -136,5 +172,12 @@ class Repository(context: Context) {
         const val KEY_GAMES_WON = "games_won"
         const val KEY_BEST_TIME = "best_time_seconds"
         const val KEY_TOTAL_TIME = "total_seconds"
+        const val KEY_TOTAL_MISTAKES = "total_mistakes"
+        const val KEY_TOTAL_HINTS = "total_hints"
+        const val KEY_PERFECT_WINS = "perfect_wins"
+        const val KEY_NO_HINT_WINS = "no_hint_wins"
+        const val KEY_CLASSIC_GAMES = "classic_games"
+        const val KEY_BIG_GAMES = "big_games"
+        const val KEY_KILLER_GAMES = "killer_games"
     }
 }

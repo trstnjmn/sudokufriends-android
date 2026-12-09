@@ -133,6 +133,9 @@ fun AppNavigation(deepLinkEvent: Pair<Long, String?>? = null) {
                     navController = navController,
                 )
             }
+            composable("achievements") {
+                AchievementsScreen(navController = navController, repository = app.repository)
+            }
             composable("profile") {
                 ProfileScreen(navController = navController, repository = app.repository)
             }
