@@ -20,6 +20,7 @@ data class AppSettings(
     val highlightPeers: Boolean = true,
     val autoNotes: Boolean = false,
     val soundEnabled: Boolean = true,
+    val autoUpdateCheck: Boolean = true,
     val serverUrl: String = "ws://10.0.2.2:8765",
     val playerName: String = "Spieler",
 )
@@ -37,6 +38,7 @@ class Repository(context: Context) {
         highlightPeers = readBoolean(KEY_HIGHLIGHT_PEERS, true),
         autoNotes = readBoolean(KEY_AUTO_NOTES, false),
         soundEnabled = readBoolean(KEY_SOUND, true),
+        autoUpdateCheck = readBoolean(KEY_AUTO_UPDATE, true),
         serverUrl = readString(KEY_SERVER_URL, "ws://10.0.2.2:8765"),
         playerName = readString(KEY_PLAYER_NAME, "Spieler"),
     )
@@ -50,6 +52,7 @@ class Repository(context: Context) {
             .putBoolean(KEY_HIGHLIGHT_PEERS, settings.highlightPeers)
             .putBoolean(KEY_AUTO_NOTES, settings.autoNotes)
             .putBoolean(KEY_SOUND, settings.soundEnabled)
+            .putBoolean(KEY_AUTO_UPDATE, settings.autoUpdateCheck)
             .putString(KEY_SERVER_URL, settings.serverUrl)
             .putString(KEY_PLAYER_NAME, settings.playerName)
             .apply()
@@ -120,6 +123,7 @@ class Repository(context: Context) {
         const val KEY_HIGHLIGHT_PEERS = "highlight_peers"
         const val KEY_AUTO_NOTES = "auto_notes"
         const val KEY_SOUND = "sound_enabled"
+        const val KEY_AUTO_UPDATE = "auto_update_check"
         const val KEY_SERVER_URL = "server_url"
         const val KEY_PLAYER_NAME = "player_name"
 

@@ -21,11 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import de.sudokufriends.android.data.AppSettings
+import de.sudokufriends.android.updater.UpdateManager
 
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
     navController: NavController,
+    updateManager: UpdateManager,
     onSettingsChange: (AppSettings) -> Unit,
 ) {
     MainScaffold(currentRoute = "settings", navController = navController) { padding ->
@@ -101,6 +103,21 @@ fun SettingsScreen(
                 }
             }
 
+            SectionTitle("Updates")
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SettingSwitch(
+                        label = "Automatisch nach Updates suchen",
+                        checked = settings.autoUpdateCheck,
+                        onChange = { onSettingsChange(settings.copy(autoUpdateCheck = it)) },
+                    )
+                    UpdateCard(manager = updateManager, autoCheck = false, manual = true)
+                }
+            }
+
             SectionTitle("Mehrspieler")
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
@@ -129,7 +146,7 @@ fun SettingsScreen(
             }
 
             Text(
-                "Sudoku Friends für Android · Version 1.0.1",
+                "Sudoku Friends für Android · Version 1.0.2",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),

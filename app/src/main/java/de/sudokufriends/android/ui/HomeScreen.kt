@@ -30,9 +30,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import de.sudokufriends.android.data.Repository
+import de.sudokufriends.android.updater.UpdateManager
 
 @Composable
-fun HomeScreen(navController: NavController, repository: Repository) {
+fun HomeScreen(
+    navController: NavController,
+    repository: Repository,
+    updateManager: UpdateManager,
+    autoUpdate: Boolean,
+) {
     val profile = remember { repository.loadProfile() }
     MainScaffold(currentRoute = "home", navController = navController) { padding ->
         Column(
@@ -53,6 +59,8 @@ fun HomeScreen(navController: NavController, repository: Repository) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            UpdateCard(manager = updateManager, autoCheck = autoUpdate)
 
             HeroCard(
                 title = "Allein spielen",

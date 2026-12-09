@@ -3,6 +3,7 @@ package de.sudokufriends.android
 import android.app.Application
 import de.sudokufriends.android.data.Repository
 import de.sudokufriends.android.net.MultiplayerSession
+import de.sudokufriends.android.updater.UpdateManager
 
 class SudokuApp : Application() {
     lateinit var repository: Repository
@@ -11,9 +12,13 @@ class SudokuApp : Application() {
     lateinit var multiplayer: MultiplayerSession
         private set
 
+    lateinit var updateManager: UpdateManager
+        private set
+
     override fun onCreate() {
         super.onCreate()
         repository = Repository(this)
         multiplayer = MultiplayerSession(repository.loadSettings().serverUrl)
+        updateManager = UpdateManager(this)
     }
 }

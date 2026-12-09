@@ -2,6 +2,17 @@
 
 Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Sudoku allein oder mit Freunden – als Kotlin/Jetpack-Compose-App.
 
+## Download
+
+[![Download APK](https://img.shields.io/badge/Download-SudokuFriends%20APK-2ea44f?style=for-the-badge&logo=android)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
+
+[![Latest Release](https://img.shields.io/github/v/release/trstnjmn/sudokufriends-android?style=flat-square)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
+
+Direkter Download der aktuellen Version:
+[ SudokuFriends-v1.0.2.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.0.2.apk)
+
+Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben. Die App prüft beim Start selbstständig auf neuere Releases und bietet den Download samt Installation an; in den Einstellungen lässt sich das deaktivieren oder manuell auslösen.
+
 ## Funktionen
 
 - **Solo:** Klassisches 9×9 (6 Schwierigkeiten), 16×16 (4) und Killer Sudoku (4)
@@ -9,6 +20,7 @@ Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Su
 - **Multiplayer:** Kooperativ (gemeinsames Feld, Echtzeit-Züge) und 1v1/Gruppenrennen (eigenes Feld, Zeit & Fehler, Gewinnerliste)
 - **Profil:** Spielername, Statistiken, Bestzeit
 - **Lernen:** 10 deutsche Lektionen zu Grundregeln und Strategien
+- **Updates:** Automatischer Check der GitHub-Releases (täglich, abschaltbar), Download und Installationsdialog direkt in der App
 - **Einstellungen:** Theme-Modus (System / Dunkel / Hell, appweit konsistent), Hilfen, Serveradresse
 
 Die Rätsel werden lokal auf dem Gerät erzeugt (inklusive Eindeutigkeitsprüfung); Solo funktioniert vollständig offline.
@@ -18,7 +30,7 @@ Die Rätsel werden lokal auf dem Gerät erzeugt (inklusive Eindeutigkeitsprüfun
 Voraussetzungen: JDK 17+ (hier JDK 21), Android SDK mit Platform 36 und Build-Tools 36.0.0.
 
 ```bash
-./build.sh :app:assembleRelease   # signiertes Release: app/build/outputs/apk/release/SudokuFriends-v1.0.1.apk
+./build.sh :app:assembleRelease   # signiertes Release: app/build/outputs/apk/release/SudokuFriends-v1.0.2.apk
 ./build.sh :app:assembleDebug     # Debug-Build
 ./build.sh test                   # JVM-Unit-Tests der Rätsel-Logik
 ./build.sh :app:installDebug      # auf verbundenem Gerät/Emulator installieren

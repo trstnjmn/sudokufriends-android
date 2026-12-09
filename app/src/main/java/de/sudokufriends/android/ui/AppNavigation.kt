@@ -75,7 +75,12 @@ fun AppNavigation(initialDeepLink: String? = null) {
         ) {
         NavHost(navController = navController, startDestination = "home") {
             composable("home") {
-                HomeScreen(navController = navController, repository = app.repository)
+                HomeScreen(
+                    navController = navController,
+                    repository = app.repository,
+                    updateManager = app.updateManager,
+                    autoUpdate = settings.autoUpdateCheck,
+                )
             }
             composable(
                 "setup/{mode}",
@@ -141,6 +146,7 @@ fun AppNavigation(initialDeepLink: String? = null) {
                 SettingsScreen(
                     settings = settings,
                     navController = navController,
+                    updateManager = app.updateManager,
                     onSettingsChange = { updated: AppSettings ->
                         settings = updated
                         app.repository.saveSettings(updated)
