@@ -35,6 +35,8 @@ import de.sudokufriends.android.data.Repository
 import de.sudokufriends.android.net.MultiplayerSession
 import de.sudokufriends.android.util.GameSound
 import de.sudokufriends.android.util.formatTime
+import de.sudokufriends.android.util.stopHosting
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -59,6 +61,7 @@ fun MultiplayerGameScreen(
     }
 
     val settings = remember { repository.loadSettings() }
+    val context = LocalContext.current
     val isCoop = session.mode == "COOP"
     val localGame = remember(puzzle, isCoop) { if (!isCoop) GameState(puzzle) else null }
     var snapshot by remember(puzzle) {
@@ -143,7 +146,7 @@ fun MultiplayerGameScreen(
                 elapsed = elapsed,
                 mistakes = mistakes,
                 onBack = {
-                    session.leave()
+                    stopHosting(context)
                     navController.popBackStack()
                 },
                 actions = {
@@ -278,7 +281,7 @@ fun MultiplayerGameScreen(
             },
             confirmButton = {
                 Button(onClick = {
-                    session.leave()
+                    stopHosting(context)
                     navController.popBackStack()
                 }) { Text("Zurück zum Menü") }
             },

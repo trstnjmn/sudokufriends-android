@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import de.sudokufriends.android.net.ConnectionState
 import de.sudokufriends.android.net.MultiplayerSession
+import de.sudokufriends.android.util.isHosting
+import de.sudokufriends.android.util.localIpAddress
+import de.sudokufriends.android.util.stopHosting
 import de.sudokufriends.android.util.variantLabel
 import kotlinx.coroutines.flow.collectLatest
 
@@ -94,9 +97,23 @@ fun LobbyScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SimpleTopBar("Spielraum", onBack = {
-            session.leave()
+            stopHosting(context)
             navController.popBackStack()
         })
+
+        if (isHosting(context)) {
+            val ip = localIpAddress()
+            Text(
+                "Gehostet auf diesem Gerät" + if (ip != null) " · $ip" else "",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                "Lass die App geöffnet. Der Raum endet, wenn du den Dienst beendest.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         val connectionError = (connection as? ConnectionState.Error)?.message
 
@@ -188,8 +205,18 @@ fun LobbyScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
+            val shareAddress = if (isHosting(context)) {
+                val ip = localIpAddress()
+                if (ip != null) {
+                    session.currentServerUrl.replace("127.0.0.1", ip)
+                } else {
+                    session.currentServerUrl
+                }
+            } else {
+                serverUrl
+            }
             val shareLink = "sudokufriends://join?code=$code&server=" +
-                Uri.encode(serverUrl)
+                Uri.encode(shareAddress)
             Button(onClick = {
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"

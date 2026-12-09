@@ -74,6 +74,12 @@ fun HomeScreen(
                 icon = Icons.Filled.Group,
                 onClick = { navController.navigate("setup/coop") },
             )
+            HeroCard(
+                title = "Auf diesem Gerät hosten",
+                subtitle = "Dein Handy ist der Raum-Server – kein eigener Server nötig.",
+                icon = Icons.Filled.Group,
+                onClick = { navController.navigate("setup/host") },
+            )
 
             SectionTitle("Schnellstart · Klassisch 9×9")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

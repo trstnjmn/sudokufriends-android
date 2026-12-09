@@ -9,7 +9,7 @@ Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Su
 [![Latest Release](https://img.shields.io/github/v/release/trstnjmn/sudokufriends-android?style=flat-square)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
 
 Direkter Download der aktuellen Version:
-[ SudokuFriends-v1.0.2.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.0.2.apk)
+[ SudokuFriends-v1.0.3.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.0.3.apk)
 
 Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben. Die App prüft beim Start selbstständig auf neuere Releases und bietet den Download samt Installation an; in den Einstellungen lässt sich das deaktivieren oder manuell auslösen.
 
@@ -17,7 +17,7 @@ Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben
 
 - **Solo:** Klassisches 9×9 (6 Schwierigkeiten), 16×16 (4) und Killer Sudoku (4)
 - **Spielhilfen:** Notizen/Pencilmarks, Hinweise, Undo, Fehleranzeige, Timer, Pause, automatische Notizen, Hervorhebung gleicher Zahlen und verwandter Felder
-- **Multiplayer:** Kooperativ (gemeinsames Feld, Echtzeit-Züge) und 1v1/Gruppenrennen (eigenes Feld, Zeit & Fehler, Gewinnerliste)
+- **Multiplayer:** Kooperativ (gemeinsames Feld, Echtzeit-Züge) und 1v1/Gruppenrennen (eigenes Feld, Zeit & Fehler, Gewinnerliste); Räume können auf dem eigenen Android-Gerät gehostet werden – ohne separaten Server
 - **Profil:** Spielername, Statistiken, Bestzeit
 - **Lernen:** 10 deutsche Lektionen zu Grundregeln und Strategien
 - **Updates:** Automatischer Check der GitHub-Releases (täglich, abschaltbar), Download und Installationsdialog direkt in der App
@@ -59,7 +59,9 @@ In der App unter **Einstellungen → Serveradresse** die erreichbare URL eintrag
 
 Raum erstellen → **Raumlink teilen** → Freunde treten per Klick bei (Code und Serveradresse sind im Link enthalten). Alternativ genügt der 6-stellige Code. Maximal 8 Spieler. Das Protokoll steht in `docs/PROTOCOL.md`.
 
-**Über das Internet spielen:** Der Server kann auf deinem eigenen Gerät bleiben; ein Cloudflare-Tunnel (`server/start_internet.sh`), Tailscale oder ein Reverse Proxy macht ihn öffentlich erreichbar. Details in `server/INTERNET.md`.
+**Raum auf dem Android-Gerät hosten:** Start → „Auf diesem Gerät hosten“. Die App betreibt einen WebSocket-Server im Vordergrunddienst; Freunde treten über den geteilten Raumlink bei. Im selben WLAN oder im Handy-Hotspot funktioniert das ohne alles Weitere. Der Raumlink enthält die LAN-IP des Geräts. Die App muss während des Spiels geöffnet bleiben (dauerhafte Benachrichtigung). Der Port ist in den Einstellungen einstellbar.
+
+**Über das Internet spielen:** Ohne eigenen Server geht das mit Tailscale (alle installieren es, der Host teilt seine Tailscale-IP im Link) oder einem Cloudflare-Tunnel direkt auf dem Gerät. Alternativ kann der Python-Server auf einem PC mit `server/start_internet.sh` betrieben werden. Details in `server/INTERNET.md`.
 
 ## Projektstruktur
 

@@ -356,35 +356,22 @@ fun GameControls(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 chunk.forEach { value ->
-                    val left = remaining(value)
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp)
+                            .height(60.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.primary)
                             .clickable { onNumber(value) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = digitLabel(value, size),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontSize = if (size <= 9) 24.sp else 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                            )
-                            if (left > 0) {
-                                Text(
-                                    text = left.toString(),
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
-                                    fontSize = 10.sp,
-                                )
-                            }
-                        }
+                        Text(
+                            text = digitLabel(value, size),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontSize = if (size <= 9) 28.sp else 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             }

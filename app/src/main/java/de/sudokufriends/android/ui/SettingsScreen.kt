@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import de.sudokufriends.android.data.AppSettings
@@ -137,6 +139,20 @@ fun SettingsScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    OutlinedTextField(
+                        value = settings.hostPort.toString(),
+                        onValueChange = { value ->
+                            value.toIntOrNull()?.let { port ->
+                                if (port in 1024..65535) {
+                                    onSettingsChange(settings.copy(hostPort = port))
+                                }
+                            }
+                        },
+                        label = { Text("Port, wenn dieses Gerät hostet") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Button(onClick = {
                         onSettingsChange(settings.copy(serverUrl = "ws://10.0.2.2:8765"))
                     }) {
@@ -146,7 +162,7 @@ fun SettingsScreen(
             }
 
             Text(
-                "Sudoku Friends für Android · Version 1.0.2",
+                "Sudoku Friends für Android · Version 1.0.3",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),

@@ -1,6 +1,8 @@
 # Mehrspieler über das Internet (vom eigenen Gerät)
 
-Der Server `server.py` läuft auf deinem eigenen Rechner – er muss nur öffentlich erreichbar gemacht werden. Die App verbindet sich dann unter Einstellungen → Serveradresse per `wss://…`.
+Neu in v1.0.3: Die Android-App kann den Raum **selbst** hosten („Auf diesem Gerät hosten“). Im selben WLAN oder im Hotspot reicht der geteilte Raumlink. Für Spieler in verschiedenen Netzen braucht das Handy ebenfalls eine erreichbare Adresse – dafür eignet sich Tailscale (Link mit der `100.x.y.z`-IP des Hosts) oder ein Cloudflare-Tunnel. Ein separater Server ist dann nicht nötig.
+
+Der nachfolgende PC-Weg (`server.py`) bleibt alternatives Angebot: Er läuft auf deinem eigenen Rechner und muss nur öffentlich erreichbar gemacht werden. Die App verbindet sich dann unter Einstellungen → Serveradresse per `wss://…`.
 
 ## Variante 1: Cloudflare Tunnel (empfohlen, kein Port-Forwarding)
 

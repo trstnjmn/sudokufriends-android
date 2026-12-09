@@ -1,16 +1,22 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package de.sudokufriends.android.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -25,17 +31,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import de.sudokufriends.android.SudokuApp
 import de.sudokufriends.android.core.Difficulty
 import de.sudokufriends.android.core.PuzzleGenerator
 import de.sudokufriends.android.core.Variant
 import de.sudokufriends.android.data.Repository
 import de.sudokufriends.android.net.MultiplayerSession
-import de.sudokufriends.android.util.variantLabel
+import de.sudokufriends.android.net.host.RoomHostService
+import de.sudokufriends.android.util.variantShortLabel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,13 +59,18 @@ fun SetupScreen(
 ) {
     val isJoin = mode == "join"
     val isSolo = mode == "solo"
+    val isHost = mode == "host"
+    val context = LocalContext.current
+    val app = context.applicationContext as SudokuApp
     val title = when (mode) {
         "solo" -> "Allein spielen"
         "coop" -> "Kooperativ spielen"
         "versus" -> "Gegen Freunde spielen"
+        "host" -> "Auf diesem Gerät hosten"
         else -> "Raum beitreten"
     }
 
+    var networkMode by remember { mutableStateOf("COOP") }
     var variant by remember { mutableStateOf(Variant.CLASSIC) }
     var difficulty by remember { mutableStateOf(Difficulty.EASY) }
     var name by remember { mutableStateOf(repository.loadSettings().playerName) }
@@ -62,11 +78,13 @@ fun SetupScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -74,7 +92,10 @@ fun SetupScreen(
 
         if (!isJoin) {
             SectionTitle("Rätseltyp")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Variant.entries.forEach { option ->
                     FilterChip(
                         selected = variant == option,
@@ -83,18 +104,37 @@ fun SetupScreen(
                             val options = Difficulty.forVariant(option)
                             if (difficulty !in options) difficulty = options.first()
                         },
-                        label = { Text(variantLabel(option)) },
+                        label = { Text(variantShortLabel(option)) },
                     )
                 }
             }
 
             SectionTitle("Schwierigkeit")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Difficulty.forVariant(variant).forEach { option ->
                     FilterChip(
                         selected = difficulty == option,
                         onClick = { difficulty = option },
                         label = { Text(option.label) },
+                    )
+                }
+            }
+        }
+
+        if (isHost) {
+            SectionTitle("Spielmodus")
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                listOf("COOP" to "Kooperativ", "VERSUS" to "Gegeneinander").forEach { (key, label) ->
+                    FilterChip(
+                        selected = networkMode == key,
+                        onClick = { networkMode = key },
+                        label = { Text(label) },
                     )
                 }
             }
@@ -127,6 +167,15 @@ fun SetupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        } else if (isHost) {
+            Text(
+                "Dein Handy ist der Server: Es muss während des Spiels eingeschaltet " +
+                    "bleiben und eine Benachrichtigung zeigt den Raum an. Freunde im " +
+                    "selben WLAN treten direkt bei; für andere Netze eignet sich " +
+                    "Tailscale oder ein Tunnel.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         } else if (!isSolo) {
             Text(
                 if (mode == "coop") {
@@ -144,7 +193,7 @@ fun SetupScreen(
             Text(text = error!!, color = MaterialTheme.colorScheme.error)
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.weight(1f))
         Button(
             onClick = {
                 error = null
@@ -164,8 +213,46 @@ fun SetupScreen(
                             val puzzle = withContext(Dispatchers.Default) {
                                 PuzzleGenerator.generate(variant, difficulty)
                             }
-                            val networkMode = if (mode == "coop") "COOP" else "VERSUS"
-                            session.create(networkMode, variant, difficulty, name.ifBlank { "Gast" }, puzzle)
+                            if (isHost) {
+                                if (Build.VERSION.SDK_INT >= 33 &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS,
+                                    ) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                                RoomHostService.start(context)
+                                withContext(Dispatchers.IO) {
+                                    for (i in 0 until 50) {
+                                        if (app.roomServer?.started == true) break
+                                        delay(100)
+                                    }
+                                }
+                                if (app.roomServer?.started != true) {
+                                    throw IllegalStateException("Server konnte nicht gestartet werden")
+                                }
+                                session.close()
+                                session.configure(
+                                    "ws://127.0.0.1:${repository.loadSettings().hostPort}",
+                                )
+                                session.create(
+                                    networkMode,
+                                    variant,
+                                    difficulty,
+                                    name.ifBlank { "Gast" },
+                                    puzzle,
+                                )
+                            } else {
+                                val externalMode = if (mode == "coop") "COOP" else "VERSUS"
+                                session.create(
+                                    externalMode,
+                                    variant,
+                                    difficulty,
+                                    name.ifBlank { "Gast" },
+                                    puzzle,
+                                )
+                            }
                             navController.navigate("lobby")
                         }
                     } catch (e: Exception) {
@@ -188,6 +275,7 @@ fun SetupScreen(
                     when {
                         isJoin -> "Beitreten"
                         isSolo -> "Spiel starten"
+                        isHost -> "Raum starten"
                         else -> "Raum erstellen"
                     },
                 )

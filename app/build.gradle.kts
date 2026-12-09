@@ -21,8 +21,8 @@ android {
         applicationId = "de.sudokufriends.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -77,6 +77,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.java-websocket:Java-WebSocket:1.5.6")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
@@ -90,7 +91,7 @@ dependencies {
 android.applicationVariants.all {
     outputs.all {
         if (this is BaseVariantOutputImpl) {
-            outputFileName = "SudokuFriends-v1.0.2.apk"
+            outputFileName = "SudokuFriends-v1.0.3.apk"
         }
     }
 }
