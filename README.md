@@ -1,0 +1,63 @@
+# Sudoku Friends für Android
+
+Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Sudoku allein oder mit Freunden – als Kotlin/Jetpack-Compose-App.
+
+## Funktionen
+
+- **Solo:** Klassisches 9×9 (6 Schwierigkeiten), 16×16 (4) und Killer Sudoku (4)
+- **Spielhilfen:** Notizen/Pencilmarks, Hinweise, Undo, Fehleranzeige, Timer, Pause, automatische Notizen, Hervorhebung gleicher Zahlen und verwandter Felder
+- **Multiplayer:** Kooperativ (gemeinsames Feld, Echtzeit-Züge) und 1v1/Gruppenrennen (eigenes Feld, Zeit & Fehler, Gewinnerliste)
+- **Profil:** Spielername, Statistiken, Bestzeit
+- **Lernen:** 10 deutsche Lektionen zu Grundregeln und Strategien
+- **Einstellungen:** Theme-Modus (System / Dunkel / Hell, appweit konsistent), Hilfen, Serveradresse
+
+Die Rätsel werden lokal auf dem Gerät erzeugt (inklusive Eindeutigkeitsprüfung); Solo funktioniert vollständig offline.
+
+## Build
+
+Voraussetzungen: JDK 17+ (hier JDK 21), Android SDK mit Platform 36 und Build-Tools 36.0.0.
+
+```bash
+./build.sh :app:assembleDebug      # APK: app/build/outputs/apk/debug/app-debug.apk
+./build.sh test                    # JVM-Unit-Tests der Rätsel-Logik
+./build.sh :app:installDebug       # auf verbundenem Gerät/Emulator installieren
+```
+
+`build.sh` findet das JDK automatisch; alternativ `JAVA_HOME=... ./gradlew ...` nutzen.
+In Android Studio: Projektordner öffnen, Gradle-Sync, Run.
+
+## Mehrspieler-Server
+
+Für Koop und Rennen wird ein WebSocket-Server benötigt (Python 3, keine externen Pakete):
+
+```bash
+cd server
+python3 server.py          # 0.0.0.0:8765
+python3 test_server.py     # Protokoll-Selbsttest
+```
+
+In der App unter **Einstellungen → Serveradresse** die erreichbare URL eintragen:
+
+- Emulator: `ws://10.0.2.2:8765`
+- Physisches Gerät im selben WLAN: `ws://<LAN-IP-des-PCs>:8765`
+- Für Internetbetrieb: HTTP(S)-Server mit WebSocket-Support und `wss://…`
+
+Raum erstellen → 6-stelligen Code teilen → Freunde treten mit dem Code bei. Maximal 8 Spieler. Das Protokoll ist in `docs/PROTOCOL.md` beschrieben.
+
+## Projektstruktur
+
+| Pfad | Inhalt |
+|---|---|
+| `app/src/main/java/de/sudokufriends/android/core` | Modell, Generator, Solver, Spielzustand |
+| `app/src/main/java/de/sudokufriends/android/ui` | Compose-Oberfläche |
+| `app/src/main/java/de/sudokufriends/android/net` | WebSocket-Client und Protokoll |
+| `app/src/main/java/de/sudokufriends/android/data` | Einstellungen und Profil |
+| `app/src/main/java/de/sudokufriends/android/content` | Lernlektionen |
+| `server/` | Mehrspieler-Server und Selbsttest |
+| `docs/` | Architektur und Protokoll |
+
+## Hinweise
+
+- Die Website selbst wird nicht eingebettet; es ist eine eigenständige App mit gleicher Funktionalität.
+- Ohne erreichbaren Server sind Solo-Modi uneingeschränkt nutzbar; Multiplayer zeigt einen Verbindungsfehler.
+- Die Certificate-/Netzwerk-Konfiguration erlaubt `ws://` im lokalen Netzwerk (`usesCleartextTraffic`).
