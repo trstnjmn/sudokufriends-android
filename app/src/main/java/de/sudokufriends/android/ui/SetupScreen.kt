@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,11 +47,17 @@ import de.sudokufriends.android.core.PuzzleGenerator
 import de.sudokufriends.android.core.Variant
 import de.sudokufriends.android.data.Repository
 import de.sudokufriends.android.net.MultiplayerSession
+import de.sudokufriends.android.net.host.RoomDiscovery
 import de.sudokufriends.android.net.host.RoomHostService
 import de.sudokufriends.android.util.variantShortLabel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -83,12 +90,50 @@ fun SetupScreen(
     var difficulty by remember { mutableStateOf(Difficulty.EASY) }
     var name by remember { mutableStateOf(repository.loadSettings().playerName) }
     var code by remember { mutableStateOf("") }
+    var manualServer by remember { mutableStateOf(repository.loadSettings().serverUrl) }
+    var discoveredServers by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
+
+    LaunchedEffect(isJoin) {
+        if (!isJoin) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            var socket: DatagramSocket? = null
+            try {
+                socket = DatagramSocket(RoomDiscovery.PORT).apply {
+                    broadcast = true
+                    reuseAddress = true
+                    soTimeout = 1000
+                }
+                val buffer = ByteArray(2048)
+                while (currentCoroutineContext().isActive) {
+                    val packet = DatagramPacket(buffer, buffer.size)
+                    try {
+                        socket.receive(packet)
+                    } catch (_: SocketTimeoutException) {
+                        continue
+                    }
+                    val announcement = RoomDiscovery.decode(
+                        String(packet.data, 0, packet.length, Charsets.UTF_8),
+                    ) ?: continue
+                    val url = "ws://${announcement.address}:${announcement.port}"
+                    withContext(Dispatchers.Main) {
+                        discoveredServers = discoveredServers + (announcement.code to url)
+                    }
+                }
+            } catch (_: Exception) {
+                // Kein WLAN oder Port belegt -> Adresse manuell eingeben.
+            } finally {
+                socket?.close()
+            }
+        }
+    }
+
+    val discoveredServer = discoveredServers[code.trim().uppercase()]
 
     Column(
         modifier = Modifier
@@ -170,11 +215,27 @@ fun SetupScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text(
-                "Öffne den Link eines Freundes und gib den 6-stelligen Code ein.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (discoveredServer != null) {
+                Text(
+                    "Host im WLAN gefunden: $discoveredServer",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                OutlinedTextField(
+                    value = manualServer,
+                    onValueChange = { manualServer = it },
+                    label = { Text("Serveradresse (aus dem Raumlink)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Am einfachsten öffnest du den kompletten Raumlink. Wenn ihr im " +
+                        "selben WLAN seid, findet die App den Host auch allein über den Code.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         } else if (isHost) {
             Text(
                 "Dein Handy ist der Server: Es muss während des Spiels eingeschaltet " +
@@ -212,6 +273,15 @@ fun SetupScreen(
                             if (code.length != 6) {
                                 error = "Bitte einen 6-stelligen Code eingeben"
                                 return@launch
+                            }
+                            val targetServer = discoveredServer ?: manualServer
+                            if (targetServer.isBlank()) {
+                                error = "Serveradresse fehlt – bitte den kompletten Raumlink öffnen"
+                                return@launch
+                            }
+                            if (targetServer != session.currentServerUrl) {
+                                session.close()
+                                session.configure(targetServer)
                             }
                             session.join(code, name.ifBlank { "Gast" })
                             navController.navigate("lobby")

@@ -29,7 +29,7 @@ import de.sudokufriends.android.core.Variant
 import de.sudokufriends.android.data.AppSettings
 
 @Composable
-fun AppNavigation(initialDeepLink: String? = null) {
+fun AppNavigation(deepLinkEvent: Pair<Long, String?>? = null) {
     val context = LocalContext.current
     val app = context.applicationContext as SudokuApp
     val navController = rememberNavController()
@@ -55,14 +55,15 @@ fun AppNavigation(initialDeepLink: String? = null) {
         }
     }
 
-    LaunchedEffect(initialDeepLink) {
-        val link = initialDeepLink ?: return@LaunchedEffect
+    LaunchedEffect(deepLinkEvent?.first) {
+        val link = deepLinkEvent?.second ?: return@LaunchedEffect
         val uri = Uri.parse(link)
         if (uri.scheme != "sudokufriends" || uri.host != "join") return@LaunchedEffect
         val code = uri.getQueryParameter("code")?.trim()?.uppercase()?.take(6)
         if (code == null || code.length != 6) return@LaunchedEffect
         val server = uri.getQueryParameter("server")
         if (!server.isNullOrBlank()) {
+            app.multiplayer.close()
             val updated = settings.copy(serverUrl = server)
             settings = updated
             app.repository.saveSettings(updated)

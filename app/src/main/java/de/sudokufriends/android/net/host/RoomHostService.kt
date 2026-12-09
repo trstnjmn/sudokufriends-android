@@ -13,12 +13,20 @@ import androidx.core.app.NotificationCompat
 import de.sudokufriends.android.MainActivity
 import de.sudokufriends.android.R
 import de.sudokufriends.android.SudokuApp
+import de.sudokufriends.android.util.localIpAddress
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 
 /** Hält den eingebetteten Raum-Server auch im Hintergrund am Laufen. */
 class RoomHostService : Service() {
 
+    @Volatile
     private var code: String? = null
     private var playerCount: Int = 0
+    @Volatile
+    private var discovering = true
+    private var discoveryThread: Thread? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -47,6 +55,7 @@ class RoomHostService : Service() {
             }
         }
         intent?.getStringExtra(EXTRA_CODE)?.let { code = it }
+        startDiscovery()
         refreshNotification()
         return START_STICKY
     }
@@ -103,9 +112,42 @@ class RoomHostService : Service() {
             .build()
     }
 
+    /** Gäste im selben WLAN finden den Raumcode ohne eingegebene Serveradresse. */
+    private fun startDiscovery() {
+        if (discoveryThread != null) return
+        discovering = true
+        discoveryThread = Thread {
+            var socket: DatagramSocket? = null
+            try {
+                socket = DatagramSocket().apply { broadcast = true }
+                val target = InetAddress.getByName("255.255.255.255")
+                val port = (application as SudokuApp).repository.loadSettings().hostPort
+                while (discovering) {
+                    val current = code
+                    val address = localIpAddress()
+                    if (current != null && address != null) {
+                        val data = RoomDiscovery.encode(
+                            RoomDiscovery.Announcement(current, address, port),
+                        ).toByteArray()
+                        socket.send(DatagramPacket(data, data.size, target, RoomDiscovery.PORT))
+                    }
+                    Thread.sleep(1500)
+                }
+            } catch (_: Exception) {
+                // Broadcast ist auf diesem Gerät nicht verfügbar – Link teilen funktioniert trotzdem.
+            } finally {
+                socket?.close()
+            }
+        }
+        discoveryThread?.start()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        discovering = false
+        discoveryThread?.interrupt()
+        discoveryThread = null
         try {
             (application as SudokuApp).roomServer?.stop(SERVER_STOP_TIMEOUT)
         } catch (_: Exception) {
