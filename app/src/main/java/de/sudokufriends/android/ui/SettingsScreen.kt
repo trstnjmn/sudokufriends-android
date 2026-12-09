@@ -7,19 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import de.sudokufriends.android.data.AppSettings
@@ -81,6 +77,10 @@ fun SettingsScreen(
                         label = "Fehler sofort anzeigen (richtig/falsch)",
                         checked = settings.showMistakes,
                         onChange = { onSettingsChange(settings.copy(showMistakes = it)) },
+                        description = "Wenn an: Eine falsch gesetzte Zahl wird sofort rot " +
+                            "markiert und als Fehler gezählt. Wenn aus: Du siehst erst beim " +
+                            "Fertigstellen, ob etwas falsch ist – zum Üben ohne Hilfestellung. " +
+                            "Im Spiel kannst du das auch mit dem Augen-Symbol umschalten.",
                     )
                     SettingSwitch(
                         label = "Gleiche Zahlen hervorheben",
@@ -120,47 +120,6 @@ fun SettingsScreen(
                 }
             }
 
-            SectionTitle("Mehrspieler")
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        "Serveradresse für Kooperation und 1v1. Im Emulator: ws://10.0.2.2:8765, " +
-                            "auf dem Handy: die LAN-IP des Rechners mit dem Server.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = settings.serverUrl,
-                        onValueChange = { onSettingsChange(settings.copy(serverUrl = it)) },
-                        label = { Text("WebSocket-URL") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = settings.hostPort.toString(),
-                        onValueChange = { value ->
-                            value.toIntOrNull()?.let { port ->
-                                if (port in 1024..65535) {
-                                    onSettingsChange(settings.copy(hostPort = port))
-                                }
-                            }
-                        },
-                        label = { Text("Port, wenn dieses Gerät hostet") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Button(onClick = {
-                        onSettingsChange(settings.copy(serverUrl = "ws://10.0.2.2:8765"))
-                    }) {
-                        Text("Standard wiederherstellen")
-                    }
-                }
-            }
-
             Text(
                 "Sudoku Friends für Android · Version ${updateManager.currentVersion()}",
                 style = MaterialTheme.typography.bodySmall,
@@ -176,13 +135,23 @@ private fun SettingSwitch(
     label: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
+    description: String? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label)
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }

@@ -26,8 +26,8 @@ android {
         applicationId = "de.sudokufriends.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.1.1"
+        versionCode = 10
+        versionName = "1.1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -96,7 +96,7 @@ dependencies {
 android.applicationVariants.all {
     outputs.all {
         if (this is BaseVariantOutputImpl) {
-            outputFileName = "SudokuFriends-v1.1.1.apk"
+            outputFileName = "SudokuFriends-v1.1.2.apk"
         }
     }
 }

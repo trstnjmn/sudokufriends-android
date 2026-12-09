@@ -9,7 +9,7 @@ Nativer Android-Klon von [sudokufriends.io](https://www.sudokufriends.io/de): Su
 [![Latest Release](https://img.shields.io/github/v/release/trstnjmn/sudokufriends-android?style=flat-square)](https://github.com/trstnjmn/sudokufriends-android/releases/latest)
 
 Direkter Download der aktuellen Version:
-[ SudokuFriends-v1.1.1.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.1.1.apk)
+[ SudokuFriends-v1.1.2.apk ](https://github.com/trstnjmn/sudokufriends-android/releases/latest/download/SudokuFriends-v1.1.2.apk)
 
 Zur Installation „Unbekannte Apps installieren“ für Sudoku Friends erlauben. Die App prüft beim Start selbstständig auf neuere Releases und bietet den Download samt Installation an; in den Einstellungen lässt sich das deaktivieren oder manuell auslösen.
 
